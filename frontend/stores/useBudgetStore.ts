@@ -26,7 +26,12 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
   },
 
   addBudget: async (data) => {
-    const created = await api.post<Budget>('/budgets', data);
+    const created = await api.post<Budget | null>('/budgets', data);
+    if (!created) {
+      // Server returned no body; reload so the list stays in sync
+      await get().fetchBudgets();
+      return created as unknown as Budget;
+    }
     set((state) => ({ budgets: [...state.budgets, created] }));
     return created;
   },

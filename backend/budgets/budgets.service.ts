@@ -57,7 +57,7 @@ export class BudgetsService {
       const year = await this.currentYear()
       const category_id = await this.resolveBudgetCategory(user_id, category)
 
-      const {error} = await this.supabase.db
+      const {data, error} = await this.supabase.db
       .from('Budgets')
       .insert({
         name: name,
@@ -73,6 +73,8 @@ export class BudgetsService {
       .single()
 
       if(error) throw ToHttpException(error)
+
+      return { ...data, category, period: 'monthly' }
     }
 
 

@@ -26,6 +26,7 @@ function BudgetModal({ isOpen, onClose, budget }: { isOpen: boolean; onClose: ()
   const { addBudget, updateBudget } = useBudgetStore();
   const { customCategories, fetchCategories, createCategory } = useCategoryStore();
   const [isLoading, setIsLoading] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCatLabel, setNewCatLabel] = useState('');
   const [newCatEmoji, setNewCatEmoji] = useState('');
@@ -48,6 +49,7 @@ function BudgetModal({ isOpen, onClose, budget }: { isOpen: boolean; onClose: ()
       reset({ category: 'food', period: 'monthly', alert_threshold: 80 });
     }
     setShowNewCategory(false);
+    setSubmitError('');
     setNewCatLabel(''); setNewCatEmoji(''); setCatError('');
   }, [budget, reset, isOpen]);
 
@@ -69,6 +71,7 @@ function BudgetModal({ isOpen, onClose, budget }: { isOpen: boolean; onClose: ()
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
+    setSubmitError('');
     try {
       if (isEdit && budget) {
         const { period: _period, ...updateData } = data;
@@ -77,6 +80,14 @@ function BudgetModal({ isOpen, onClose, budget }: { isOpen: boolean; onClose: ()
         await addBudget(data as Partial<Budget>);
       }
       onClose();
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message === 'Already exists'
+            ? 'A budget already exists for this category.'
+            : error.message
+          : 'Failed to save budget',
+      );
     } finally {
       setIsLoading(false);
     }
@@ -180,6 +191,7 @@ function BudgetModal({ isOpen, onClose, budget }: { isOpen: boolean; onClose: ()
           <input {...register('alert_threshold')} type="number" min="1" max="100" placeholder="80" className="input-base" />
           <p className="text-xs text-[var(--color-text-muted)] mt-1">You&apos;ll be alerted when spending reaches this threshold</p>
         </div>
+        {submitError && <p className="text-[var(--color-danger)] text-xs">{submitError}</p>}
         <button type="submit" disabled={isLoading} className="btn-primary w-full">
           {isLoading ? <><Loader2 size={16} className="animate-spin" /> Saving...</> : isEdit ? 'Save changes' : 'Create budget'}
         </button>

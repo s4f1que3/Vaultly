@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { Cron } from '@nestjs/schedule';
 import { supabaseService } from '../supabase/supabase.service';
 import { CategoriesService } from '../categories/categories.service';
-import { ToHttpException } from '@/exceptions/exception.service';
+import { ToHttpException } from '../exceptions/exception.service';
 
 @Injectable()
 export class BudgetsService {

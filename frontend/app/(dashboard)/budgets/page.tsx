@@ -81,13 +81,8 @@ function BudgetModal({ isOpen, onClose, budget }: { isOpen: boolean; onClose: ()
       }
       onClose();
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message === 'Already exists'
-            ? 'A budget already exists for this category.'
-            : error.message
-          : 'Failed to save budget',
-      );
+      const message = error instanceof Error ? error.message : 'Failed to save budget';
+      setSubmitError(message === 'Already exists' ? 'A budget already exists for this category.' : message);
     } finally {
       setIsLoading(false);
     }
